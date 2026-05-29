@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Dev Soni — Statutory Audit Intelligence Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy:   #0a1628;
+  --navy2:  #0f2040;
+  --slate:  #4a7fa5;
+  --slate2: #3a6a8e;
+  --gold:   #d4a843;
+  --gold2:  #c09030;
+  --white:  #ffffff;
+  --surface:#f4f6f9;
+  --surface2:#e8ecf2;
+  --text:   #1a2840;
+  --muted:  #6b7a99;
+  --border: #d0d8e8;
+  --high:   #c0392b;
+  --high-bg:#fdf0ee;
+  --medium: #d68910;
+  --med-bg: #fef9ec;
+  --low:    #1a7a4a;
+  --low-bg: #edfaf3;
+  --info:   #2471a3;
+  --info-bg:#eaf4fd;
+  --green:  #1e8449;
+  --red:    #c0392b;
+  --font:   'IBM Plex Sans', sans-serif;
+  --mono:   'IBM Plex Mono', monospace;
+  --radius: 10px;
+  --shadow: 0 2px 12px rgba(10,22,40,0.10);
+  --shadow-lg: 0 8px 32px rgba(10,22,40,0.18);
+}
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--surface);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--slate); text-decoration: none; }
+button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
+
+/* ── Sticky Header ────────────────────────────────────────── */
+#header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--navy);
+  border-bottom: 2px solid var(--gold);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-lg);
+}
+.header-brand { display: flex; align-items: center; gap: 14px; }
+.header-logo {
+  width: 38px; height: 38px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 600; font-size: 1rem; color: var(--navy);
+}
+.header-title { color: var(--white); }
+.header-title h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
+.header-title p { font-size: 0.72rem; color: #8aa8c8; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; }
+.header-meta { display: flex; align-items: center; gap: 20px; }
+.header-badge {
+  background: rgba(212,168,67,0.15); border: 1px solid rgba(212,168,67,0.35);
+  border-radius: 20px; padding: 4px 14px;
+  font-size: 0.72rem; font-weight: 500; color: var(--gold); letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.header-secure {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; color: #8aa8c8;
+}
+.secure-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #27ae60; box-shadow: 0 0 6px rgba(39,174,96,0.6);
+}
+
+/* ── Main Layout ──────────────────────────────────────────── */
+#main { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* ── Section Titles ───────────────────────────────────────── */
+.section-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem;
+}
+.section-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--navy); color: var(--gold);
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.section-title { font-size: 1rem; font-weight: 600; color: var(--navy); }
+.section-sub { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+
+/* ── Card ─────────────────────────────────────────────────── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+.card + .card, .card + .upload-grid { margin-top: 1.25rem; }
+
+/* ── Upload Grid ──────────────────────────────────────────── */
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ── Upload Zone ──────────────────────────────────────────── */
+.upload-zone {
+  background: var(--white); border-radius: var(--radius);
+  border: 2px dashed var(--border); transition: all 0.2s ease;
+  padding: 1.25rem 1rem; text-align: center; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--slate); background: #f0f6fb;
+  box-shadow: 0 0 0 3px rgba(74,127,165,0.12);
+}
+.upload-zone.has-file {
+  border-color: var(--green); border-style: solid;
+  background: #edfaf3;
+}
+.upload-zone.has-file .uz-icon { color: var(--green); }
+.upload-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.uz-icon { font-size: 1.6rem; margin-bottom: 0.5rem; color: var(--muted); display: block; }
+.uz-label { font-size: 0.78rem; font-weight: 600; color: var(--text); display: block; margin-bottom: 3px; }
+.uz-format {
+  font-size: 0.68rem; color: var(--muted);
+  font-family: var(--mono); background: var(--surface); border-radius: 4px;
+  padding: 2px 7px; display: inline-block; margin-bottom: 8px;
+}
+.uz-status {
+  font-size: 0.7rem; color: var(--muted); display: block;
+  font-family: var(--mono); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uz-status.ready { color: var(--green); font-weight: 500; }
+.uz-status.error { color: var(--red); }
+
+/* ── Audit Scope ──────────────────────────────────────────── */
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.6rem;
+}
+.scope-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 0.6rem 0.8rem; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; transition: all 0.15s;
+}
+.scope-item:hover { border-color: var(--slate); background: #f0f6fb; }
+.scope-item.checked { border-color: var(--navy); background: #edf2f8; }
+.scope-item input[type="checkbox"] { accent-color: var(--navy); margin-top: 2px; flex-shrink: 0; }
+.scope-text { flex: 1; }
+.scope-text strong { font-size: 0.78rem; display: block; font-weight: 600; color: var(--text); }
+.scope-text span { font-size: 0.7rem; color: var(--muted); }
+.scope-badge {
+  font-size: 0.62rem; font-weight: 600; border-radius: 10px;
+  padding: 2px 7px; white-space: nowrap; align-self: center; font-family: var(--mono);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.badge-high { background: var(--high-bg); color: var(--high); }
+.badge-medium { background: var(--med-bg); color: var(--medium); }
+.badge-info { background: var(--info-bg); color: var(--info); }
+
+/* ── Run Button & Progress ────────────────────────────────── */
+.run-section { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+#run-btn {
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  color: var(--gold); font-family: var(--font); font-size: 0.95rem;
+  font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  border: 2px solid var(--gold); border-radius: 8px;
+  padding: 0.85rem 3rem; transition: all 0.2s;
+  box-shadow: var(--shadow);
+}
+#run-btn:hover { background: var(--navy2); box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+#run-btn:active { transform: translateY(0); }
+#run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.progress-wrap { width: 100%; max-width: 480px; display: none; }
+.progress-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; text-align: center; }
+.progress-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--slate), var(--gold));
+  border-radius: 3px; transition: width 0.3s ease;
+  width: 0%;
+}
+
+/* ── Report Section ───────────────────────────────────────── */
+#report { display: none; margin-top: 2rem; }
+
+/* ── Executive Summary ────────────────────────────────────── */
+.exec-summary {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  border-radius: var(--radius); padding: 1.75rem 2rem;
+  display: flex; align-items: center; gap: 2.5rem;
+  flex-wrap: wrap; margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-lg);
+}
+.score-gauge { flex-shrink: 0; text-align: center; }
+.score-circle {
+  width: 110px; height: 110px; border-radius: 50%;
+  border: 7px solid rgba(255,255,255,0.1);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative;
+}
+.score-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 7px solid transparent;
+}
+.score-num { font-family: var(--mono); font-size: 2rem; font-weight: 600; color: var(--white); line-height: 1; }
+.score-unit { font-size: 0.65rem; color: #8aa8c8; letter-spacing: 0.05em; }
+.score-label { font-size: 0.72rem; color: #8aa8c8; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.exec-meta { flex: 1; min-width: 200px; }
+.exec-meta h2 { font-size: 1.3rem; font-weight: 600; color: var(--white); margin-bottom: 6px; }
+.exec-meta p { font-size: 0.83rem; color: #8aa8c8; line-height: 1.6; }
+.exec-stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.exec-stat { text-align: center; }
+.exec-stat-num { font-family: var(--mono); font-size: 1.4rem; font-weight: 600; display: block; }
+.exec-stat-lbl { font-size: 0.68rem; color: #8aa8c8; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-high { color: #e74c3c; }
+.stat-med { color: var(--gold); }
+.stat-low { color: #27ae60; }
+.stat-info { color: #5dade2; }
+
+/* ── Metric Cards ─────────────────────────────────────────── */
+.metric-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem; margin-bottom: 1.25rem;
+}
+.metric-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.metric-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: var(--slate);
+}
+.metric-card.ok::before { background: var(--green); }
+.metric-card.warn::before { background: var(--medium); }
+.metric-card.error::before { background: var(--high); }
+.metric-card.info::before { background: var(--info); }
+.mc-label { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.mc-value { font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--text); display: block; margin-bottom: 3px; }
+.mc-sub { font-size: 0.7rem; color: var(--muted); }
+.mc-status { position: absolute; top: 1rem; right: 1rem; width: 10px; height: 10px; border-radius: 50%; }
+.mc-status.ok { background: var(--green); }
+.mc-status.warn { background: var(--medium); }
+.mc-status.error { background: var(--high); }
+.mc-status.info { background: var(--info); }
+
+/* ── Findings ─────────────────────────────────────────────── */
+.findings-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.findings-title { font-size: 1rem; font-weight: 600; color: var(--navy); }
+.findings-count { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.finding-item {
+  border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 0.6rem; overflow: hidden; background: var(--white);
+  box-shadow: var(--shadow);
+}
+.finding-header {
+  display: flex; align-items: center; gap: 12px; padding: 0.85rem 1rem;
+  cursor: pointer; user-select: none; transition: background 0.15s;
+}
+.finding-header:hover { background: var(--surface); }
+.finding-sev {
+  font-size: 0.65rem; font-weight: 700; border-radius: 12px;
+  padding: 3px 9px; white-space: nowrap; font-family: var(--mono);
+  text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0;
+}
+.sev-high { background: var(--high-bg); color: var(--high); border: 1px solid rgba(192,57,43,0.2); }
+.sev-medium { background: var(--med-bg); color: var(--medium); border: 1px solid rgba(214,137,16,0.2); }
+.sev-low { background: var(--low-bg); color: var(--low); border: 1px solid rgba(26,122,74,0.2); }
+.sev-info { background: var(--info-bg); color: var(--info); border: 1px solid rgba(36,113,163,0.2); }
+.finding-rule { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
+.finding-issue { font-size: 0.83rem; font-weight: 500; flex: 1; color: var(--text); }
+.finding-impact { font-family: var(--mono); font-size: 0.78rem; color: var(--high); margin-left: auto; flex-shrink: 0; }
+.finding-impact.positive { color: var(--green); }
+.finding-chevron { flex-shrink: 0; color: var(--muted); font-size: 0.75rem; transition: transform 0.2s; }
+.finding-chevron.open { transform: rotate(180deg); }
+.finding-body {
+  border-top: 1px solid var(--border); padding: 1rem 1rem 1rem 1rem;
+  background: var(--surface); display: none;
+}
+.finding-body.open { display: block; }
+.finding-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; margin-bottom: 0.75rem; }
+.detail-row { display: flex; flex-direction: column; }
+.detail-row label { font-size: 0.65rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.detail-row span { font-size: 0.8rem; color: var(--text); }
+.finding-rec {
+  background: var(--white); border-left: 3px solid var(--slate);
+  border-radius: 0 6px 6px 0; padding: 0.6rem 0.75rem;
+  font-size: 0.8rem; color: var(--text); line-height: 1.5;
+}
+.finding-rec strong { font-size: 0.68rem; color: var(--slate); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 3px; }
+
+/* ── Data Tables ──────────────────────────────────────────── */
+.table-section { margin-top: 1.25rem; }
+.table-section-title {
+  font-size: 0.9rem; font-weight: 600; color: var(--navy);
+  margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px;
+}
+.table-wrap {
+  overflow-x: auto; border-radius: 8px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+table { border-collapse: collapse; width: 100%; background: var(--white); }
+thead { background: var(--navy); }
+thead th {
+  font-family: var(--mono); font-size: 0.68rem; font-weight: 600;
+  color: #8aa8c8; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 0.7rem 1rem; text-align: left; white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface); }
+tbody td { font-size: 0.8rem; padding: 0.65rem 1rem; color: var(--text); }
+tbody td.num { font-family: var(--mono); text-align: right; }
+tbody td.gstin { font-family: var(--mono); font-size: 0.72rem; color: var(--slate); }
+.tfoot td { background: var(--surface2); font-weight: 600; font-family: var(--mono); font-size: 0.78rem; border-top: 2px solid var(--border); }
+.table-empty { padding: 2rem; text-align: center; color: var(--muted); font-size: 0.82rem; }
+
+/* ── Info / Empty States ──────────────────────────────────── */
+.no-findings {
+  text-align: center; padding: 2rem; color: var(--green);
+  font-size: 0.9rem; font-weight: 500;
+}
+.no-findings span { display: block; font-size: 1.6rem; margin-bottom: 6px; }
+
+/* ── Export Bar ───────────────────────────────────────────── */
+.export-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--navy); border-radius: 8px; padding: 0.75rem 1.25rem;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;
+}
+.export-bar p { font-size: 0.8rem; color: #8aa8c8; }
+.export-btns { display: flex; gap: 0.6rem; }
+.export-btn {
+  background: rgba(212,168,67,0.15); border: 1px solid rgba(212,168,67,0.3);
+  color: var(--gold); font-size: 0.75rem; font-weight: 500;
+  border-radius: 6px; padding: 6px 14px; cursor: pointer; transition: all 0.15s;
+  font-family: var(--font);
+}
+.export-btn:hover { background: rgba(212,168,67,0.25); border-color: var(--gold); }
+
+/* ── Disclaimer ───────────────────────────────────────────── */
+.disclaimer {
+  background: #fffbf0; border: 1px solid #f0d88a; border-radius: 8px;
+  padding: 0.9rem 1.1rem; margin-top: 1.5rem;
+  font-size: 0.72rem; color: #7a5a10; line-height: 1.6;
+}
+.disclaimer strong { color: #5a4000; }
+
+/* ── Utility ──────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+.text-mono { font-family: var(--mono); }
+.tag {
+  display: inline-flex; align-items: center;
+  background: var(--surface2); border-radius: 4px;
+  padding: 2px 7px; font-family: var(--mono); font-size: 0.68rem; color: var(--muted);
+}
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  #main { padding: 1rem; }
+  .exec-summary { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .upload-grid { grid-template-columns: 1fr 1fr; }
+  .finding-detail { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .upload-grid { grid-template-columns: 1fr; }
+  #header { padding: 0 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════ -->
+<header id="header">
+  <div class="header-brand">
+    <div class="header-logo">CA</div>
+    <div class="header-title">
+      <h1>CA Dev Soni</h1>
+      <p>Statutory Audit Intelligence Tool</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="header-badge">GST Audit</div>
+    <div class="header-secure"><div class="secure-dot"></div>100% Local Processing</div>
+  </div>
+</header>
+
+<!-- ══ MAIN ════════════════════════════════════════════════════ -->
+<main id="main">
+
+  <!-- Step 1: Upload Documents -->
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Upload Audit Documents</div>
+      <div class="section-sub">All files are processed locally — no data leaves your browser</div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;">
+      Upload the documents for the audit period. Drag &amp; drop files onto each zone or click to browse.
+      Supported formats are indicated on each card.
+    </p>
+  </div>
+
+  <div class="upload-grid" id="upload-grid">
+    <!-- Zones injected by JS -->
+  </div>
+
+  <!-- Step 2: Audit Scope -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Audit Scope — Select Rules to Execute</div>
+    </div>
+    <div class="scope-grid" id="scope-grid"></div>
+  </div>
+
+  <!-- Step 3: Run -->
+  <div class="run-section">
+    <button id="run-btn" onclick="handleRunAudit()">&#9654; Run Audit Analysis</button>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-label" id="progress-label">Initialising audit engine…</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ REPORT ═════════════════════════════════════════════ -->
+  <section id="report">
+
+    <!-- Export Bar -->
+    <div class="export-bar">
+      <p>Audit report generated on <span id="report-date" class="text-mono"></span>. Results are advisory in nature.</p>
+      <div class="export-btns">
+        <button class="export-btn" onclick="exportExcel()">Export to Excel</button>
+        <button class="export-btn" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="exec-summary" id="exec-summary"></div>
+
+    <!-- Metric Cards -->
+    <div class="metric-grid" id="metric-grid"></div>
+
+    <!-- Findings -->
+    <div class="card">
+      <div class="findings-header">
+        <div class="findings-title">Detailed Audit Findings</div>
+        <div class="findings-count" id="findings-count"></div>
+      </div>
+      <div id="findings-list"></div>
+    </div>
+
+    <!-- Data Tables -->
+    <div id="data-tables"></div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <strong>Important Disclaimer:</strong> This tool performs a rule-based reconciliation using the data you have uploaded.
+      The findings are analytical and indicative in nature. They do not constitute a legal opinion, a formal audit report,
+      or a certificate under any statute. The practitioner must independently verify all findings and exercise professional
+      judgement before acting upon them. CA Dev Soni accepts no liability for decisions made solely on the basis of this output.
+    </div>
+
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   CA Dev Soni — Statutory Audit Intelligence Tool
+   100% Client-Side. No external API calls. No data leaves browser.
+   ============================================================ */
+
+// ── CDN worker path for pdf.js ───────────────────────────────
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// ── Application State ────────────────────────────────────────
+const state = {
+  gstr3b:    { data: null, file: null },
+  gstr1:     { data: null, file: null },
+  salesReg:  { data: null, file: null },
+  purchReg:  { data: null, file: null },
+  gstr2b:    { data: null, file: null },
+  creditLgr: { data: null, file: null },
+  cashLgr:   { data: null, file: null }
+};
+
+// Audit results
+let auditResults = null;
+
+// ── Upload Zone Definitions ──────────────────────────────────
+const ZONES = [
+  { id: 'gstr3b',    label: 'GSTR-3B',                   fmt: 'PDF', icon: '📄', accept: '.pdf', type: 'pdf' },
+  { id: 'gstr1',     label: 'GSTR-1',                    fmt: 'PDF', icon: '📄', accept: '.pdf', type: 'pdf' },
+  { id: 'salesReg',  label: 'Sales Register',            fmt: 'XLSX / CSV', icon: '📊', accept: '.xlsx,.xls,.csv', type: 'excel' },
+  { id: 'purchReg',  label: 'Purchase Register',         fmt: 'XLSX / CSV', icon: '📊', accept: '.xlsx,.xls,.csv', type: 'excel' },
+  { id: 'gstr2b',    label: 'GSTR-2B',                   fmt: 'XLSX / CSV', icon: '📊', accept: '.xlsx,.xls,.csv', type: 'excel' },
+  { id: 'creditLgr', label: 'Electronic Credit Ledger',  fmt: 'XLSX / CSV', icon: '📊', accept: '.xlsx,.xls,.csv', type: 'excel' },
+  { id: 'cashLgr',   label: 'Electronic Cash Ledger',    fmt: 'XLSX / CSV', icon: '📊', accept: '.xlsx,.xls,.csv', type: 'excel' },
+];
+
+// ── Audit Scope Definitions ──────────────────────────────────
+const RULES = [
+  { id: 'r1a', label: 'Rule 1A — Taxable Outward Match',  desc: 'Books vs GSTR-1 vs GSTR-3B 3.1(a)', sev: 'high' },
+  { id: 'r1b', label: 'Rule 1B — Exempt Outward Match',   desc: 'Books vs GSTR-1 T8 vs GSTR-3B 3.1(c)+(e)', sev: 'medium' },
+  { id: 'r2',  label: 'Rule 2 — ITC Two-Way Match',       desc: 'GSTR-2B ITC vs GSTR-3B 4(A)(5)', sev: 'high' },
+  { id: 'r3',  label: 'Rule 3 — Missing ITC in 2B',       desc: 'Purchase Register invoices not in GSTR-2B', sev: 'medium' },
+  { id: 'r4',  label: 'Rule 4 — Liability Payment Check', desc: 'Total tax paid vs 3B declared liability', sev: 'high' },
+  { id: 'r5',  label: 'Rule 5 — Ledger ITC Mismatch',     desc: 'Credit Ledger debits vs GSTR-3B Table 6.1', sev: 'high' },
+  { id: 'r6',  label: 'Rule 6 — Cash Payment Check',      desc: 'Cash Ledger tax debits vs 3B Table 6.1', sev: 'high' },
+  { id: 'r7',  label: 'Rule 7 — Interest & Late Fee',     desc: 'Cash Ledger charges vs 3B Table 5.1', sev: 'medium' },
+  { id: 'r8',  label: 'Rule 8 — Voluntary Payment Alert', desc: 'Detect DRC-03 / voluntary payments', sev: 'info' },
+];
+
+// ── Helpers ──────────────────────────────────────────────────
+function parseAmt(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  const s = String(v).replace(/,/g, '').trim();
+  return parseFloat(s) || 0;
+}
+
+function fmtINR(n) {
+  const abs = Math.abs(n);
+  const s = abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (n < 0 ? '−' : '') + '₹ ' + s;
+}
+
+function normalHdr(h) {
+  return String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function findCol(headers, ...keys) {
+  const norm = headers.map(normalHdr);
+  for (const k of keys) {
+    const i = norm.findIndex(h => h.includes(k));
+    if (i !== -1) return i;
+  }
+  return -1;
+}
+
+function diff(a, b) { return Math.abs((a || 0) - (b || 0)); }
+
+// ── Build Upload Zones ────────────────────────────────────────
+function buildUploadZones() {
+  const grid = document.getElementById('upload-grid');
+  grid.innerHTML = ZONES.map(z => `
+    <div class="upload-zone" id="zone-${z.id}" ondragover="onDragOver(event,'${z.id}')" ondragleave="onDragLeave(event,'${z.id}')" ondrop="onDrop(event,'${z.id}')">
+      <input type="file" id="input-${z.id}" accept="${z.accept}" onchange="onFileSelect(event,'${z.id}','${z.type}')">
+      <span class="uz-icon">${z.icon}</span>
+      <span class="uz-label">${z.label}</span>
+      <span class="uz-format">${z.fmt}</span>
+      <span class="uz-status" id="status-${z.id}">Click or drag file here</span>
+    </div>
+  `).join('');
+}
+
+// ── Build Scope Checkboxes ────────────────────────────────────
+function buildScopeGrid() {
+  const grid = document.getElementById('scope-grid');
+  grid.innerHTML = RULES.map(r => `
+    <label class="scope-item checked" id="scope-${r.id}">
+      <input type="checkbox" id="chk-${r.id}" checked onchange="toggleScope('${r.id}')">
+      <div class="scope-text">
+        <strong>${r.label}</strong>
+        <span>${r.desc}</span>
+      </div>
+      <span class="scope-badge badge-${r.sev === 'high' ? 'high' : r.sev === 'medium' ? 'medium' : 'info'}">${r.sev}</span>
+    </label>
+  `).join('');
+}
+
+function toggleScope(id) {
+  const el = document.getElementById(`scope-${id}`);
+  const chk = document.getElementById(`chk-${id}`);
+  el.classList.toggle('checked', chk.checked);
+}
+
+// ── Drag-and-Drop Handlers ───────────────────────────────────
+function onDragOver(e, id) {
+  e.preventDefault();
+  document.getElementById(`zone-${id}`).classList.add('dragover');
+}
+function onDragLeave(e, id) {
+  document.getElementById(`zone-${id}`).classList.remove('dragover');
+}
+function onDrop(e, id) {
+  e.preventDefault();
+  document.getElementById(`zone-${id}`).classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const zone = ZONES.find(z => z.id === id);
+  processFile(file, id, zone.type);
+}
+function onFileSelect(e, id, type) {
+  const file = e.target.files[0];
+  if (file) processFile(file, id, type);
+}
+
+// ── File Processing ───────────────────────────────────────────
+async function processFile(file, id, type) {
+  setStatus(id, `Parsing ${file.name}…`, '');
+  try {
+    if (type === 'pdf') {
+      const text = await extractPDFText(file);
+      if (id === 'gstr3b') state.gstr3b.data = parseGSTR3B(text);
+      else if (id === 'gstr1') state.gstr1.data = parseGSTR1(text);
+    } else {
+      const wb = await readWorkbook(file);
+      if (id === 'salesReg')  state.salesReg.data  = parseSalesRegister(wb);
+      else if (id === 'purchReg')  state.purchReg.data  = parsePurchaseRegister(wb);
+      else if (id === 'gstr2b')    state.gstr2b.data    = parseGSTR2B(wb);
+      else if (id === 'creditLgr') state.creditLgr.data = parseCreditLedger(wb);
+      else if (id === 'cashLgr')   state.cashLgr.data   = parseCashLedger(wb);
+    }
+    state[id].file = file;
+    setStatus(id, `✓ ${file.name}`, 'ready');
+    document.getElementById(`zone-${id}`).classList.add('has-file');
+  } catch (err) {
+    setStatus(id, `Error: ${err.message}`, 'error');
+    console.error(`[${id}]`, err);
+  }
+}
+
+function setStatus(id, msg, cls) {
+  const el = document.getElementById(`status-${id}`);
+  el.textContent = msg;
+  el.className = 'uz-status' + (cls ? ' ' + cls : '');
+}
+
+// ── PDF Text Extraction (pdf.js) ──────────────────────────────
+async function extractPDFText(file) {
+  if (typeof pdfjsLib === 'undefined') throw new Error('pdf.js not loaded');
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    // Join with space; separate pages with newline
+    text += content.items.map(i => i.str).join(' ') + '\n';
+  }
+  return text;
+}
+
+// ── Excel/CSV Reading (SheetJS) ───────────────────────────────
+async function readWorkbook(file) {
+  const buf = await file.arrayBuffer();
+  return XLSX.read(buf, { type: 'array', cellDates: true });
+}
+
+// ── GSTR-3B Parser ────────────────────────────────────────────
+function parseGSTR3B(text) {
+  const r = {};
+
+  // 3.1(a) Taxable outward
+  const m31a = text.match(/\(a\)\s*Outward taxable supplies[^0-9]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m31a) { r.taxableValue = parseAmt(m31a[1]); r.taxIGST = parseAmt(m31a[2]); r.taxCGST = parseAmt(m31a[3]); r.taxSGST = parseAmt(m31a[4]); }
+
+  // 3.1(b) Zero-rated
+  const m31b = text.match(/\(b\)\s*Outward taxable supplies \(zero rated\)[^0-9]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m31b) { r.zeroRatedValue = parseAmt(m31b[1]); r.zeroRatedTax = parseAmt(m31b[2]); }
+
+  // 3.1(c) Exempt
+  const m31c = text.match(/\(c\)\s*Other outward supplies \(nil rated, exempted\)[^0-9]*([\d,]+\.\d{2})/i);
+  if (m31c) r.exemptValue = parseAmt(m31c[1]);
+
+  // 3.1(e) Non-GST
+  const m31e = text.match(/\(e\)\s*Non-GST outward supplies[^0-9]*([\d,]+\.\d{2})/i);
+  if (m31e) r.nonGSTValue = parseAmt(m31e[1]);
+
+  // 4(A)(5) ITC — All other ITC [IGST, CGST, SGST]
+  const m4a5 = text.match(/\(5\)\s*All other ITC[^0-9]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m4a5) {
+    r.itcIGST = parseAmt(m4a5[1]); r.itcCGST = parseAmt(m4a5[2]); r.itcSGST = parseAmt(m4a5[3]);
+    r.totalITC = r.itcIGST + r.itcCGST + r.itcSGST;
+  }
+
+  // Table 5.1 — Interest
+  const m51int = text.match(/Interest[^\d]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m51int) r.interest51 = parseAmt(m51int[1]) + parseAmt(m51int[2]) + parseAmt(m51int[3]);
+
+  // Table 5.1 — Late Fee
+  const m51lf = text.match(/Late\s*Fee[^\d]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m51lf) r.lateFee51 = parseAmt(m51lf[1]) + parseAmt(m51lf[2]);
+
+  // Table 6.1 — IGST row: Liability | ITC(IGST) | ITC(CGST/SGST) | Cash
+  const m61igst = text.match(/IGST[^\d]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m61igst) { r.igstLiab = parseAmt(m61igst[1]); r.igstITCUtil = parseAmt(m61igst[2]); r.igstCashPaid = parseAmt(m61igst[4]); }
+
+  const m61cgst = text.match(/CGST[^\d]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m61cgst) { r.cgstLiab = parseAmt(m61cgst[1]); r.cgstITCUtil = parseAmt(m61cgst[2]); r.cgstCashPaid = parseAmt(m61cgst[4]); }
+
+  const m61sgst = text.match(/SGST[^\d]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (m61sgst) { r.sgstLiab = parseAmt(m61sgst[1]); r.sgstITCUtil = parseAmt(m61sgst[2]); r.sgstCashPaid = parseAmt(m61sgst[4]); }
+
+  r.totalLiab   = (r.igstLiab || 0) + (r.cgstLiab || 0) + (r.sgstLiab || 0);
+  r.totalITCUtil = (r.igstITCUtil || 0) + (r.cgstITCUtil || 0) + (r.sgstITCUtil || 0);
+  r.totalCashPaid = (r.igstCashPaid || 0) + (r.cgstCashPaid || 0) + (r.sgstCashPaid || 0);
+
+  return r;
+}
+
+// ── GSTR-1 Parser ─────────────────────────────────────────────
+function parseGSTR1(text) {
+  const r = {};
+
+  const mLiab = text.match(/Total Liability[^0-9]*([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})/i);
+  if (mLiab) {
+    r.taxableValue = parseAmt(mLiab[1]);
+    r.igst = parseAmt(mLiab[2]); r.cgst = parseAmt(mLiab[3]); r.sgst = parseAmt(mLiab[4]);
+    r.totalTax = r.igst + r.cgst + r.sgst;
+  }
+
+  const mExempt = text.match(/Total\s+Nil\s+rated,\s+exempted[^0-9]*([\d,]+\.\d{2})/i);
+  if (mExempt) r.exemptValue = parseAmt(mExempt[1]);
+
+  return r;
+}
+
+// ── Sales Register Parser ─────────────────────────────────────
+function parseSalesRegister(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (rows.length < 2) return [];
+  const hdrs = rows[0];
+  const c = {
+    inv:  findCol(hdrs, 'invoiceno', 'invno', 'invoice', 'billno', 'bill'),
+    date: findCol(hdrs, 'date', 'invdate', 'billdate'),
+    gst:  findCol(hdrs, 'gstin', 'custgstin', 'buyergstin', 'partygstin'),
+    tax:  findCol(hdrs, 'taxablevalue', 'taxable', 'assessable', 'taxableamt'),
+    igst: findCol(hdrs, 'igst'),
+    cgst: findCol(hdrs, 'cgst'),
+    sgst: findCol(hdrs, 'sgst', 'utgst'),
+  };
+  return rows.slice(1)
+    .filter(r => r.some(v => v !== ''))
+    .map(r => {
+      const igst = parseAmt(r[c.igst]), cgst = parseAmt(r[c.cgst]), sgst = parseAmt(r[c.sgst]);
+      return {
+        invNo:   String(r[c.inv]  || '').trim(),
+        date:    r[c.date]  || '',
+        gstin:   String(r[c.gst]  || '').trim().toUpperCase(),
+        taxable: parseAmt(r[c.tax]),
+        igst, cgst, sgst,
+        totalTax: igst + cgst + sgst
+      };
+    });
+}
+
+// ── Purchase Register Parser ──────────────────────────────────
+function parsePurchaseRegister(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (rows.length < 2) return [];
+  const hdrs = rows[0];
+  const c = {
+    inv:  findCol(hdrs, 'invoiceno', 'invno', 'invoice', 'billno'),
+    date: findCol(hdrs, 'date', 'invdate', 'billdate'),
+    gst:  findCol(hdrs, 'gstin', 'suppliergstin', 'vendorgstin', 'partygstin'),
+    tax:  findCol(hdrs, 'taxablevalue', 'taxable', 'assessable', 'taxableamt'),
+    igst: findCol(hdrs, 'igst'),
+    cgst: findCol(hdrs, 'cgst'),
+    sgst: findCol(hdrs, 'sgst', 'utgst'),
+  };
+  return rows.slice(1)
+    .filter(r => r.some(v => v !== ''))
+    .map(r => {
+      const igst = parseAmt(r[c.igst]), cgst = parseAmt(r[c.cgst]), sgst = parseAmt(r[c.sgst]);
+      return {
+        invNo:   String(r[c.inv]  || '').trim(),
+        date:    r[c.date]  || '',
+        gstin:   String(r[c.gst]  || '').trim().toUpperCase(),
+        taxable: parseAmt(r[c.tax]),
+        igst, cgst, sgst,
+        totalTax: igst + cgst + sgst
+      };
+    });
+}
+
+// ── GSTR-2B Parser ────────────────────────────────────────────
+function parseGSTR2B(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (rows.length < 2) return { entries: [], map: new Map(), totals: { igst:0, cgst:0, sgst:0, total:0 } };
+  const hdrs = rows[0];
+  const c = {
+    gst:  findCol(hdrs, 'gstin', 'suppliergstin', 'vendorgstin'),
+    inv:  findCol(hdrs, 'invoiceno', 'invno', 'invoice', 'billno'),
+    date: findCol(hdrs, 'date', 'invdate', 'billdate'),
+    tax:  findCol(hdrs, 'taxablevalue', 'taxable', 'assessable'),
+    igst: findCol(hdrs, 'igst'),
+    cgst: findCol(hdrs, 'cgst'),
+    sgst: findCol(hdrs, 'sgst', 'utgst'),
+    itc:  findCol(hdrs, 'itcavailable', 'itceligible', 'available', 'eligibility'),
+  };
+  const entries = [];
+  // Use Map for O(1) lookup: key = GSTIN||InvoiceNo
+  const map = new Map();
+  let tIGST = 0, tCGST = 0, tSGST = 0;
+
+  rows.slice(1).filter(r => r.some(v => v !== '')).forEach(r => {
+    const igst = parseAmt(r[c.igst]), cgst = parseAmt(r[c.cgst]), sgst = parseAmt(r[c.sgst]);
+    const itcRaw = String(r[c.itc] || '').toLowerCase();
+    // Treat blank as available (default GSTR-2B behavior)
+    const itcAvail = itcRaw === 'no' || itcRaw === 'n' || itcRaw === '0' ? false : true;
+    const entry = {
+      gstin:  String(r[c.gst] || '').trim().toUpperCase(),
+      invNo:  String(r[c.inv] || '').trim(),
+      date:   r[c.date] || '',
+      taxable: parseAmt(r[c.tax]),
+      igst, cgst, sgst,
+      itcAvail
+    };
+    entries.push(entry);
+    const key = `${entry.gstin}||${entry.invNo}`;
+    map.set(key, entry);
+    if (itcAvail) { tIGST += igst; tCGST += cgst; tSGST += sgst; }
+  });
+
+  return { entries, map, totals: { igst: tIGST, cgst: tCGST, sgst: tSGST, total: tIGST + tCGST + tSGST } };
+}
+
+// ── Electronic Credit Ledger Parser ──────────────────────────
+function parseCreditLedger(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (rows.length < 2) return { igst:0, cgst:0, sgst:0, total:0 };
+  const hdrs = rows[0];
+  const c = {
+    desc:  findCol(hdrs, 'description', 'particulars', 'narration', 'remarks'),
+    igst:  findCol(hdrs, 'igst'),
+    cgst:  findCol(hdrs, 'cgst'),
+    sgst:  findCol(hdrs, 'sgst', 'utgst'),
+    debit: findCol(hdrs, 'debit', 'utilized', 'amount', 'credit'),
+  };
+  let igst = 0, cgst = 0, sgst = 0;
+
+  rows.slice(1).filter(r => r.some(v => v !== '')).forEach(r => {
+    const desc = String(r[c.desc] || '').toLowerCase();
+    if (!desc.includes('debit') && !desc.includes('utiliz') && !desc.includes('set off')) return;
+    if (c.igst !== -1) igst += parseAmt(r[c.igst]);
+    if (c.cgst !== -1) cgst += parseAmt(r[c.cgst]);
+    if (c.sgst !== -1) sgst += parseAmt(r[c.sgst]);
+    // Fallback: if no separate tax columns, lump into IGST for total
+    if (c.igst === -1 && c.debit !== -1) igst += parseAmt(r[c.debit]);
+  });
+
+  return { igst, cgst, sgst, total: igst + cgst + sgst };
+}
+
+// ── Electronic Cash Ledger Parser ─────────────────────────────
+function parseCashLedger(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (rows.length < 2) return { taxPaid:0, interest:0, lateFee:0, voluntary:0, total:0 };
+  const hdrs = rows[0];
+  const c = {
+    desc:  findCol(hdrs, 'description', 'particulars', 'narration', 'remarks'),
+    major: findCol(hdrs, 'majorhead', 'major', 'taxhead'),
+    minor: findCol(hdrs, 'minorhead', 'minor'),
+    debit: findCol(hdrs, 'debit', 'amount', 'paid'),
+  };
+  let taxPaid = 0, interest = 0, lateFee = 0, voluntary = 0;
+
+  rows.slice(1).filter(r => r.some(v => v !== '')).forEach(r => {
+    const desc  = String(r[c.desc]  || '').toLowerCase();
+    const major = String(r[c.major] || '').toLowerCase();
+    const minor = String(r[c.minor] || '').toLowerCase();
+    const full  = [desc, major, minor].join(' ');
+    const amt   = parseAmt(r[c.debit]);
+    if (amt <= 0) return; // Only debits
+
+    if (full.includes('voluntary') || full.includes('drc-03') || full.includes('drc03')) {
+      voluntary += amt;
+    } else if (full.includes('interest')) {
+      interest += amt;
+    } else if (full.includes('late fee') || full.includes('latefee') || full.includes('penalty')) {
+      lateFee += amt;
+    } else {
+      taxPaid += amt;
+    }
+  });
+
+  return { taxPaid, interest, lateFee, voluntary, total: taxPaid + interest + lateFee + voluntary };
+}
+
+// ── Progress Helpers ──────────────────────────────────────────
+function setProgress(pct, label) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = label;
+}
+
+function showProgress() {
+  document.getElementById('progress-wrap').style.display = 'flex';
+  document.getElementById('progress-wrap').style.flexDirection = 'column';
+}
+
+function hideProgress() {
+  document.getElementById('progress-wrap').style.display = 'none';
+}
+
+// ── Run Audit ─────────────────────────────────────────────────
+async function handleRunAudit() {
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  showProgress();
+  setProgress(5, 'Preparing audit engine…');
+
+  await sleep(100);
+  try {
+    setProgress(20, 'Validating uploaded data…');
+    await sleep(80);
+    setProgress(50, 'Executing audit rules…');
+    await sleep(80);
+    auditResults = runAudit();
+    setProgress(80, 'Generating executive report…');
+    await sleep(80);
+    renderReport(auditResults);
+    setProgress(100, 'Audit complete.');
+    await sleep(300);
+    hideProgress();
+    document.getElementById('report').style.display = 'block';
+    document.getElementById('report').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    console.error(e);
+    alert('An error occurred during the audit: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── Core Audit Engine ─────────────────────────────────────────
+function runAudit() {
+  const findings = [];
+  let score = 100;
+
+  // Shorthand references
+  const g3b  = state.gstr3b.data  || {};
+  const g1   = state.gstr1.data   || {};
+  const sr   = state.salesReg.data || [];
+  const pr   = state.purchReg.data || [];
+  const g2b  = state.gstr2b.data  || { entries:[], map: new Map(), totals:{igst:0,cgst:0,sgst:0,total:0} };
+  const cl   = state.creditLgr.data || { igst:0, cgst:0, sgst:0, total:0 };
+  const cash = state.cashLgr.data  || { taxPaid:0, interest:0, lateFee:0, voluntary:0, total:0 };
+
+  function addFinding({ rule, sev, issue, impact, impactNum, rec, data }) {
+    const isPositive = impactNum !== undefined ? impactNum >= 0 : false;
+    findings.push({ rule, sev, issue, impact: impact || '', impactNum: impactNum || 0, rec, data });
+    if (sev === 'High')   score -= 20;
+    if (sev === 'Medium') score -= 10;
+    if (sev === 'Low')    score -= 5;
+  }
+
+  const enabledRules = new Set(
+    RULES.filter(r => document.getElementById(`chk-${r.id}`)?.checked).map(r => r.id)
+  );
+
+  // Separate sales register into taxable vs exempt using a single pass
+  let booksTaxable = 0, booksExempt = 0;
+  if (sr.length) {
+    for (const row of sr) {
+      if (row.totalTax > 0) booksTaxable += row.taxable;
+      else                   booksExempt  += row.taxable;
+    }
+  }
+
+  // ── Rule 1A: Taxable Outward Match ────────────────────────
+  if (enabledRules.has('r1a') && (sr.length || g1.taxableValue !== undefined || g3b.taxableValue !== undefined)) {
+    const bk  = booksTaxable           || 0;
+    const r1v = g1.taxableValue        || 0;
+    const r3v = g3b.taxableValue       || 0;
+    const maxDiff = Math.max(diff(bk, r1v), diff(bk, r3v), diff(r1v, r3v));
+
+    if (maxDiff > 10) {
+      addFinding({
+        rule: 'Rule 1A', sev: 'High',
+        issue: 'Taxable Outward Supply — Mismatch across Books, GSTR-1, and GSTR-3B',
+        impact: fmtINR(maxDiff),
+        impactNum: maxDiff,
+        rec: 'Reconcile the sales register with filed GSTR-1 and GSTR-3B. Identify invoices omitted or duplicated in filings. Ensure all B2B, B2C, CDNR, and exports are correctly classified.',
+        data: { 'Sales Register (Books)': fmtINR(bk), 'GSTR-1 Total Liability': fmtINR(r1v), 'GSTR-3B Table 3.1(a)': fmtINR(r3v), 'Maximum Variance': fmtINR(maxDiff) }
+      });
+    }
+  }
+
+  // ── Rule 1B: Exempt Outward Match ────────────────────────
+  if (enabledRules.has('r1b') && (sr.length || g1.exemptValue !== undefined || g3b.exemptValue !== undefined)) {
+    const bk   = booksExempt                                          || 0;
+    const g1v  = g1.exemptValue                                       || 0;
+    const g3bv = (g3b.exemptValue || 0) + (g3b.nonGSTValue || 0);
+    const maxDiff = Math.max(diff(bk, g1v), diff(bk, g3bv), diff(g1v, g3bv));
+
+    if (maxDiff > 10) {
+      addFinding({
+        rule: 'Rule 1B', sev: 'Medium',
+        issue: 'Exempt / Nil-Rated Outward Supply — Mismatch across Books, GSTR-1, and GSTR-3B',
+        impact: fmtINR(maxDiff),
+        impactNum: maxDiff,
+        rec: 'Verify all nil-rated, exempt, and non-GST supplies are consistently reported. Misclassification may affect e-way bill compliance and annual return (GSTR-9).',
+        data: { 'Books (Zero-Tax Invoices)': fmtINR(bk), 'GSTR-1 Table 8': fmtINR(g1v), 'GSTR-3B 3.1(c)+(e)': fmtINR(g3bv), 'Maximum Variance': fmtINR(maxDiff) }
+      });
+    }
+  }
+
+  // ── Rule 2: ITC Two-Way Match ─────────────────────────────
+  if (enabledRules.has('r2') && (g2b.totals.total > 0 || g3b.totalITC > 0)) {
+    const itc2b = g2b.totals.total  || 0;
+    const itc3b = g3b.totalITC      || 0;
+    const excess = itc3b - itc2b;
+
+    if (excess > 10) {
+      addFinding({
+        rule: 'Rule 2', sev: 'High',
+        issue: 'Excess ITC Claimed in GSTR-3B over GSTR-2B Available ITC',
+        impact: fmtINR(excess),
+        impactNum: excess,
+        rec: 'ITC claimed in GSTR-3B exceeds credit auto-populated in GSTR-2B. Per Rule 36(4), ITC cannot exceed amounts reflected in GSTR-2B. Reverse excess credit and discharge with interest under Section 50.',
+        data: { 'ITC Available (GSTR-2B)': fmtINR(itc2b), 'ITC Claimed (GSTR-3B 4A5)': fmtINR(itc3b), 'Excess Claimed': fmtINR(excess) }
+      });
+    } else if (itc2b - itc3b > 10) {
+      addFinding({
+        rule: 'Rule 2', sev: 'Low',
+        issue: 'Unclaimed ITC — Available in GSTR-2B but not claimed in GSTR-3B',
+        impact: fmtINR(itc2b - itc3b),
+        impactNum: itc2b - itc3b,
+        rec: 'There is eligible ITC in GSTR-2B that has not been availed. Verify if the credit relates to exempt supplies, blocked credit under Section 17(5), or was intentionally deferred. Consider availing in the current period if eligible.',
+        data: { 'ITC Available (GSTR-2B)': fmtINR(itc2b), 'ITC Claimed (GSTR-3B 4A5)': fmtINR(itc3b), 'Unclaimed ITC': fmtINR(itc2b - itc3b) }
+      });
+    }
+  }
+
+  // ── Rule 3: Missing ITC in 2B ─────────────────────────────
+  const missingInvoices = [];
+  if (enabledRules.has('r3') && pr.length && g2b.map.size > 0) {
+    // Use Set-based lookup — O(n) total instead of O(n²)
+    for (const inv of pr) {
+      if (!inv.gstin || !inv.invNo) continue;
+      const key = `${inv.gstin}||${inv.invNo}`;
+      if (!g2b.map.has(key)) {
+        missingInvoices.push(inv);
+      }
+    }
+    if (missingInvoices.length > 0) {
+      const missingTax = missingInvoices.reduce((s, r) => s + r.totalTax, 0);
+      addFinding({
+        rule: 'Rule 3', sev: 'Medium',
+        issue: `${missingInvoices.length} Purchase Invoice(s) not reflected in GSTR-2B`,
+        impact: fmtINR(missingTax),
+        impactNum: missingTax,
+        rec: 'The invoices in the purchase register are not auto-populated in GSTR-2B. Verify whether suppliers have filed their returns. ITC on these invoices is provisionally ineligible per Rule 36(4) until reflected in GSTR-2B.',
+        data: { 'Invoices Missing in 2B': missingInvoices.length.toString(), 'Associated Tax Value': fmtINR(missingTax) }
+      });
+    }
+  }
+
+  // ── Rule 4: Liability Payment Check ──────────────────────
+  if (enabledRules.has('r4') && (g3b.totalLiab !== undefined)) {
+    const declared   = g3b.totalLiab    || 0;
+    const paid       = (g3b.totalITCUtil || 0) + (g3b.totalCashPaid || 0);
+    const variance   = diff(declared, paid);
+
+    if (variance > 10) {
+      addFinding({
+        rule: 'Rule 4', sev: 'High',
+        issue: 'Total Tax Liability not fully discharged as per GSTR-3B',
+        impact: fmtINR(variance),
+        impactNum: variance,
+        rec: 'The sum of ITC utilised and cash paid in GSTR-3B Table 6.1 does not reconcile with declared liability. Verify whether all liabilities have been discharged. Outstanding tax attracts interest at 18% p.a. under Section 50.',
+        data: { 'Declared Liability (3B Table 6.1)': fmtINR(declared), 'ITC Utilised (3B 6.1)': fmtINR(g3b.totalITCUtil || 0), 'Cash Paid (3B 6.1)': fmtINR(g3b.totalCashPaid || 0), 'Total Paid': fmtINR(paid), 'Variance': fmtINR(variance) }
+      });
+    }
+  }
+
+  // ── Rule 5: Ledger ITC Mismatch ──────────────────────────
+  if (enabledRules.has('r5') && (cl.total > 0 || g3b.totalITCUtil > 0)) {
+    const ledgerITC = cl.total            || 0;
+    const r3bITC    = g3b.totalITCUtil    || 0;
+    const variance  = diff(ledgerITC, r3bITC);
+
+    if (variance > 10) {
+      addFinding({
+        rule: 'Rule 5', sev: 'High',
+        issue: 'ITC Utilisation — Electronic Credit Ledger vs GSTR-3B Table 6.1 Mismatch',
+        impact: fmtINR(variance),
+        impactNum: variance,
+        rec: 'Debits in the Electronic Credit Ledger do not match ITC utilised as declared in GSTR-3B Table 6.1. This may indicate reconciliation gaps or data entry errors in the return. Cross-verify ledger statements with GSTN portal.',
+        data: { 'Credit Ledger Debits (IGST+CGST+SGST)': fmtINR(ledgerITC), 'GSTR-3B 6.1 ITC Utilised': fmtINR(r3bITC), 'Variance': fmtINR(variance) }
+      });
+    }
+  }
+
+  // ── Rule 6: Cash Payment Check ───────────────────────────
+  if (enabledRules.has('r6') && (cash.taxPaid > 0 || g3b.totalCashPaid > 0)) {
+    const cashLgr3b = g3b.totalCashPaid || 0;
+    const cashPaid  = cash.taxPaid      || 0;
+    const variance  = diff(cashLgr3b, cashPaid);
+
+    if (variance > 10) {
+      addFinding({
+        rule: 'Rule 6', sev: 'High',
+        issue: 'Cash Tax Payment — GSTR-3B Table 6.1 vs Electronic Cash Ledger Mismatch',
+        impact: fmtINR(variance),
+        impactNum: variance,
+        rec: 'Tax paid in cash as declared in GSTR-3B Table 6.1 does not match debits in the Electronic Cash Ledger. Verify challan details and ensure payments are correctly mapped to the respective tax heads.',
+        data: { 'GSTR-3B 6.1 Cash Paid': fmtINR(cashLgr3b), 'Cash Ledger Tax Debits': fmtINR(cashPaid), 'Variance': fmtINR(variance) }
+      });
+    }
+  }
+
+  // ── Rule 7: Interest & Late Fee ───────────────────────────
+  if (enabledRules.has('r7')) {
+    const lfrInt = cash.interest  || 0;
+    const lfrLF  = cash.lateFee   || 0;
+    const r3bInt = g3b.interest51 || 0;
+    const r3bLF  = g3b.lateFee51  || 0;
+
+    if (lfrInt > 10 && diff(lfrInt, r3bInt) > 10) {
+      addFinding({
+        rule: 'Rule 7', sev: 'Medium',
+        issue: 'Interest Paid via Cash Ledger but not declared / mismatched in GSTR-3B Table 5.1',
+        impact: fmtINR(diff(lfrInt, r3bInt)),
+        impactNum: diff(lfrInt, r3bInt),
+        rec: 'Interest payment made via GST Cash Ledger does not match amount declared in GSTR-3B Table 5.1. Ensure accurate declaration to avoid demand notices under Section 73/74.',
+        data: { 'Cash Ledger — Interest Debit': fmtINR(lfrInt), 'GSTR-3B Table 5.1 Interest': fmtINR(r3bInt), 'Variance': fmtINR(diff(lfrInt, r3bInt)) }
+      });
+    }
+    if (lfrLF > 10 && diff(lfrLF, r3bLF) > 10) {
+      addFinding({
+        rule: 'Rule 7', sev: 'Medium',
+        issue: 'Late Fee Paid via Cash Ledger but not declared / mismatched in GSTR-3B Table 5.1',
+        impact: fmtINR(diff(lfrLF, r3bLF)),
+        impactNum: diff(lfrLF, r3bLF),
+        rec: 'Late fee paid through GST portal differs from late fee declared in GSTR-3B Table 5.1. Confirm all late fee debits correspond to correctly filed returns.',
+        data: { 'Cash Ledger — Late Fee Debit': fmtINR(lfrLF), 'GSTR-3B Table 5.1 Late Fee': fmtINR(r3bLF), 'Variance': fmtINR(diff(lfrLF, r3bLF)) }
+      });
+    }
+  }
+
+  // ── Rule 8: Voluntary Payment Alert ──────────────────────
+  if (enabledRules.has('r8') && cash.voluntary > 0) {
+    addFinding({
+      rule: 'Rule 8', sev: 'Info',
+      issue: 'Voluntary / DRC-03 Cash Payment detected in Electronic Cash Ledger',
+      impact: fmtINR(cash.voluntary),
+      impactNum: cash.voluntary,
+      rec: 'A voluntary payment (DRC-03) has been identified in the Cash Ledger. Verify the underlying notices or proceedings that prompted this payment. Ensure DRC-03 forms are correctly filed and acknowledged on the GST portal.',
+      data: { 'Voluntary / DRC-03 Amount': fmtINR(cash.voluntary) }
+    });
+  }
+
+  score = Math.max(0, score);
+  return {
+    score, findings,
+    missingInvoices,
+    metrics: {
+      booksTaxable, booksExempt,
+      g3b, g1, g2b, cl, cash
+    }
+  };
+}
+
+// ── Render Report ─────────────────────────────────────────────
+function renderReport(results) {
+  const { score, findings, missingInvoices, metrics } = results;
+
+  document.getElementById('report-date').textContent =
+    new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  renderExecSummary(score, findings);
+  renderMetricCards(metrics);
+  renderFindings(findings);
+  renderDataTables(missingInvoices, metrics);
+}
+
+function scoreColor(s) {
+  if (s >= 80) return '#27ae60';
+  if (s >= 60) return '#d4a843';
+  return '#c0392b';
+}
+
+function scoreLabel(s) {
+  if (s >= 90) return 'Excellent';
+  if (s >= 75) return 'Satisfactory';
+  if (s >= 60) return 'Needs Attention';
+  if (s >= 40) return 'High Risk';
+  return 'Critical';
+}
+
+function renderExecSummary(score, findings) {
+  const hi  = findings.filter(f => f.sev === 'High').length;
+  const med = findings.filter(f => f.sev === 'Medium').length;
+  const low = findings.filter(f => f.sev === 'Low').length;
+  const inf = findings.filter(f => f.sev === 'Info').length;
+  const c   = scoreColor(score);
+
+  document.getElementById('exec-summary').innerHTML = `
+    <div class="score-gauge">
+      <div class="score-circle" style="border-color:${c}33;">
+        <div class="score-ring" style="border-top-color:${c};border-right-color:${score>50?c:'transparent'};"></div>
+        <div class="score-num" style="color:${c}">${score}</div>
+        <div class="score-unit">/ 100</div>
+      </div>
+      <div class="score-label">${scoreLabel(score)}</div>
+    </div>
+    <div class="exec-meta">
+      <h2>GST Compliance Audit Report</h2>
+      <p>Rule-based reconciliation across ${ZONES.filter(z => state[z.id].file).length} uploaded document(s).
+      Compliance score is computed as 100 less deductions of 20 per High finding, 10 per Medium, and 5 per Low finding.
+      All figures are in Indian Rupees (INR).</p>
+    </div>
+    <div class="exec-stats">
+      <div class="exec-stat">
+        <span class="exec-stat-num stat-high">${hi}</span>
+        <span class="exec-stat-lbl">High</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-num stat-med">${med}</span>
+        <span class="exec-stat-lbl">Medium</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-num stat-low">${low}</span>
+        <span class="exec-stat-lbl">Low</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-num stat-info">${inf}</span>
+        <span class="exec-stat-lbl">Info</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-num" style="color:var(--white)">${findings.length}</span>
+        <span class="exec-stat-lbl">Total</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderMetricCards(m) {
+  const g3b = m.g3b, g1 = m.g1, g2b = m.g2b, cl = m.cl, cash = m.cash;
+  const cards = [
+    { lbl: 'Books Taxable Turnover', val: fmtINR(m.booksTaxable), sub: 'From Sales Register', cls: 'info' },
+    { lbl: 'Books Exempt Turnover',  val: fmtINR(m.booksExempt),  sub: 'Nil/Exempt invoices', cls: 'info' },
+    { lbl: 'GSTR-1 Taxable Value',   val: g1.taxableValue !== undefined ? fmtINR(g1.taxableValue) : 'N/A', sub: 'Total Liability', cls: g1.taxableValue !== undefined ? 'ok' : 'info' },
+    { lbl: 'GSTR-3B Taxable Value',  val: g3b.taxableValue !== undefined ? fmtINR(g3b.taxableValue) : 'N/A', sub: 'Table 3.1(a)', cls: g3b.taxableValue !== undefined ? 'ok' : 'info' },
+    { lbl: 'ITC Available (2B)',      val: fmtINR(g2b.totals.total), sub: 'Eligible ITC in GSTR-2B', cls: g2b.totals.total > 0 ? 'ok' : 'info' },
+    { lbl: 'ITC Claimed (3B)',        val: g3b.totalITC !== undefined ? fmtINR(g3b.totalITC) : 'N/A', sub: 'Table 4(A)(5)', cls: g3b.totalITC !== undefined ? 'ok' : 'info' },
+    { lbl: 'Credit Ledger Debits',    val: fmtINR(cl.total), sub: 'ITC Utilised (Ledger)', cls: cl.total > 0 ? 'ok' : 'info' },
+    { lbl: 'Cash Tax Payments',       val: fmtINR(cash.taxPaid), sub: 'Electronic Cash Ledger', cls: cash.taxPaid > 0 ? 'ok' : 'info' },
+    { lbl: 'Interest Paid (Cash)',    val: fmtINR(cash.interest), sub: 'Cash Ledger', cls: cash.interest > 0 ? 'warn' : 'ok' },
+    { lbl: 'Late Fee Paid (Cash)',    val: fmtINR(cash.lateFee),  sub: 'Cash Ledger', cls: cash.lateFee > 0 ? 'warn' : 'ok' },
+    { lbl: 'Voluntary / DRC-03',      val: fmtINR(cash.voluntary), sub: 'Requires verification', cls: cash.voluntary > 0 ? 'warn' : 'ok' },
+    { lbl: '3B Declared Liability',   val: g3b.totalLiab !== undefined ? fmtINR(g3b.totalLiab) : 'N/A', sub: 'IGST+CGST+SGST', cls: g3b.totalLiab !== undefined ? 'ok' : 'info' },
+  ];
+
+  document.getElementById('metric-grid').innerHTML = cards.map(card => `
+    <div class="metric-card ${card.cls}">
+      <div class="mc-status ${card.cls}"></div>
+      <div class="mc-label">${card.lbl}</div>
+      <span class="mc-value">${card.val}</span>
+      <div class="mc-sub">${card.sub}</div>
+    </div>
+  `).join('');
+}
+
+function renderFindings(findings) {
+  const list = document.getElementById('findings-list');
+  document.getElementById('findings-count').textContent = `${findings.length} finding(s) identified`;
+
+  if (findings.length === 0) {
+    list.innerHTML = `<div class="no-findings"><span>✓</span>No audit exceptions detected for the selected rules and uploaded data.</div>`;
+    return;
+  }
+
+  list.innerHTML = findings.map((f, i) => {
+    const sevClass = f.sev === 'High' ? 'sev-high' : f.sev === 'Medium' ? 'sev-medium' : f.sev === 'Low' ? 'sev-low' : 'sev-info';
+    const dataRows = f.data ? Object.entries(f.data).map(([k,v]) => `
+      <div class="detail-row"><label>${k}</label><span>${v}</span></div>
+    `).join('') : '';
+
+    return `
+      <div class="finding-item">
+        <div class="finding-header" onclick="toggleFinding(${i})">
+          <span class="finding-sev ${sevClass}">${f.sev}</span>
+          <span class="finding-rule">${f.rule}</span>
+          <span class="finding-issue">${f.issue}</span>
+          ${f.impact ? `<span class="finding-impact">${f.impact}</span>` : ''}
+          <span class="finding-chevron" id="chev-${i}">▼</span>
+        </div>
+        <div class="finding-body" id="body-${i}">
+          <div class="finding-detail">${dataRows}</div>
+          <div class="finding-rec">
+            <strong>Recommendation</strong>
+            ${f.rec}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleFinding(i) {
+  const body = document.getElementById(`body-${i}`);
+  const chev = document.getElementById(`chev-${i}`);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+
+function renderDataTables(missingInvoices, metrics) {
+  const container = document.getElementById('data-tables');
+  let html = '';
+
+  // Missing ITC Table
+  if (missingInvoices && missingInvoices.length > 0) {
+    const totalTax = missingInvoices.reduce((s, r) => s + r.totalTax, 0);
+    const totalTaxable = missingInvoices.reduce((s, r) => s + r.taxable, 0);
+    html += `
+      <div class="card table-section">
+        <div class="table-section-title">
+          Missing ITC — Invoices in Purchase Register not reflected in GSTR-2B
+          <span class="tag">${missingInvoices.length} records</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Supplier GSTIN</th>
+                <th>Invoice No</th>
+                <th>Invoice Date</th>
+                <th>Taxable Value</th>
+                <th>IGST</th>
+                <th>CGST</th>
+                <th>SGST</th>
+                <th>Total Tax</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${missingInvoices.slice(0, 200).map((r, i) => `
+                <tr>
+                  <td class="num">${i+1}</td>
+                  <td class="gstin">${r.gstin || '—'}</td>
+                  <td>${r.invNo || '—'}</td>
+                  <td>${formatDate(r.date)}</td>
+                  <td class="num">${fmtINR(r.taxable)}</td>
+                  <td class="num">${fmtINR(r.igst)}</td>
+                  <td class="num">${fmtINR(r.cgst)}</td>
+                  <td class="num">${fmtINR(r.sgst)}</td>
+                  <td class="num"><strong>${fmtINR(r.totalTax)}</strong></td>
+                </tr>
+              `).join('')}
+              ${missingInvoices.length > 200 ? `<tr><td colspan="9" style="text-align:center;color:var(--muted);font-size:0.78rem;padding:0.75rem;">… and ${missingInvoices.length - 200} more records. Export to Excel for full list.</td></tr>` : ''}
+            </tbody>
+            <tfoot>
+              <tr class="tfoot">
+                <td colspan="4"><strong>Total</strong></td>
+                <td class="num tfoot">${fmtINR(totalTaxable)}</td>
+                <td class="num tfoot">—</td>
+                <td class="num tfoot">—</td>
+                <td class="num tfoot">—</td>
+                <td class="num tfoot">${fmtINR(totalTax)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // ITC Comparison Table
+  const g2b = metrics.g2b, g3b = metrics.g3b;
+  if (g2b.totals.total > 0 || g3b.totalITC > 0) {
+    html += `
+      <div class="card table-section mt-2">
+        <div class="table-section-title">ITC Reconciliation Summary — GSTR-2B vs GSTR-3B</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Component</th><th>GSTR-2B Available</th><th>GSTR-3B Claimed (4A5)</th><th>Variance</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${renderITCRow('IGST', g2b.totals.igst, g3b.itcIGST)}
+              ${renderITCRow('CGST', g2b.totals.cgst, g3b.itcCGST)}
+              ${renderITCRow('SGST/UTGST', g2b.totals.sgst, g3b.itcSGST)}
+              ${renderITCRow('Total ITC', g2b.totals.total, g3b.totalITC, true)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // Liability vs Payment Table
+  if (g3b.totalLiab !== undefined) {
+    html += `
+      <div class="card table-section mt-2">
+        <div class="table-section-title">Liability Discharge Summary — GSTR-3B Table 6.1</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Head</th><th>Tax Liability</th><th>ITC Utilised</th><th>Cash Paid</th><th>Balance</th></tr>
+            </thead>
+            <tbody>
+              ${renderLiabRow('IGST', g3b.igstLiab, g3b.igstITCUtil, g3b.igstCashPaid)}
+              ${renderLiabRow('CGST', g3b.cgstLiab, g3b.cgstITCUtil, g3b.cgstCashPaid)}
+              ${renderLiabRow('SGST/UTGST', g3b.sgstLiab, g3b.sgstITCUtil, g3b.sgstCashPaid)}
+              ${renderLiabRow('Total', g3b.totalLiab, g3b.totalITCUtil, g3b.totalCashPaid, true)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html || '';
+}
+
+function renderITCRow(label, avail, claimed, isBold=false) {
+  const a = avail  || 0, c = claimed || 0;
+  const v = a - c;
+  const s = Math.abs(v) <= 10 ? 'ok' : (v < 0 ? 'error' : 'warn');
+  const statusLabel = Math.abs(v) <= 10 ? '✓ Matched' : (v < 0 ? '⚠ Excess Claimed' : '→ Unclaimed');
+  const bold = isBold ? 'font-weight:600;' : '';
+  return `
+    <tr>
+      <td style="${bold}">${label}</td>
+      <td class="num" style="${bold}">${fmtINR(a)}</td>
+      <td class="num" style="${bold}">${fmtINR(c)}</td>
+      <td class="num" style="${bold};color:${s==='ok'?'var(--green)':s==='error'?'var(--red)':'var(--medium)'}">${fmtINR(Math.abs(v))}</td>
+      <td><span class="scope-badge badge-${s==='ok'?'medium':'high'}" style="background:${s==='ok'?'var(--low-bg)':s==='error'?'var(--high-bg)':'var(--med-bg)'};color:${s==='ok'?'var(--green)':s==='error'?'var(--red)':'var(--medium)'}">${statusLabel}</span></td>
+    </tr>
+  `;
+}
+
+function renderLiabRow(label, liab, itc, cash, isBold=false) {
+  const l = liab||0, i = itc||0, c = cash||0;
+  const bal = l - i - c;
+  const bold = isBold ? 'font-weight:600;' : '';
+  return `
+    <tr>
+      <td style="${bold}">${label}</td>
+      <td class="num" style="${bold}">${fmtINR(l)}</td>
+      <td class="num" style="${bold}">${fmtINR(i)}</td>
+      <td class="num" style="${bold}">${fmtINR(c)}</td>
+      <td class="num" style="${bold};color:${Math.abs(bal)<=10?'var(--green)':'var(--red)'}">${fmtINR(bal)}</td>
+    </tr>
+  `;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  if (d instanceof Date) return d.toLocaleDateString('en-IN');
+  return String(d);
+}
+
+// ── Export to Excel ───────────────────────────────────────────
+function exportExcel() {
+  if (!auditResults) { alert('Please run the audit first.'); return; }
+  const wb = XLSX.utils.book_new();
+  const { findings, missingInvoices, metrics } = auditResults;
+
+  // Summary sheet
+  const summaryData = [
+    ['CA Dev Soni — GST Statutory Audit Report'],
+    ['Generated', new Date().toLocaleString('en-IN')],
+    ['Compliance Score', auditResults.score + ' / 100'],
+    [],
+    ['Rule', 'Severity', 'Issue', 'Financial Impact', 'Recommendation'],
+    ...findings.map(f => [f.rule, f.sev, f.issue, f.impact, f.rec])
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), 'Audit Findings');
+
+  // Missing ITC sheet
+  if (missingInvoices && missingInvoices.length) {
+    const miData = [
+      ['Supplier GSTIN','Invoice No','Date','Taxable Value','IGST','CGST','SGST','Total Tax'],
+      ...missingInvoices.map(r => [r.gstin, r.invNo, formatDate(r.date), r.taxable, r.igst, r.cgst, r.sgst, r.totalTax])
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(miData), 'Missing in 2B');
+  }
+
+  // ITC Reconciliation
+  const g2b = metrics.g2b.totals, g3b = metrics.g3b;
+  const itcData = [
+    ['Component','GSTR-2B Available','GSTR-3B Claimed','Variance'],
+    ['IGST', g2b.igst, g3b.itcIGST||0, (g2b.igst||0)-(g3b.itcIGST||0)],
+    ['CGST', g2b.cgst, g3b.itcCGST||0, (g2b.cgst||0)-(g3b.itcCGST||0)],
+    ['SGST', g2b.sgst, g3b.itcSGST||0, (g2b.sgst||0)-(g3b.itcSGST||0)],
+    ['Total', g2b.total, g3b.totalITC||0, (g2b.total||0)-(g3b.totalITC||0)],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(itcData), 'ITC Reconciliation');
+
+  XLSX.writeFile(wb, `GST_Audit_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// ── Initialise ────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildUploadZones();
+  buildScopeGrid();
+});
+</script>
+</body>
+</html>
