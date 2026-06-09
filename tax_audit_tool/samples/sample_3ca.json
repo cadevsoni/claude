@@ -1,0 +1,29 @@
+{
+  "formType": "3CA",
+  "version": "1.0",
+  "assesseeDetails": {
+    "nameOfAssessee": "ABC Private Limited",
+    "panOfAssessee": "AABCA1234P",
+    "addressOfAssessee": "123, Industrial Area, Phase-II, New Delhi - 110001",
+    "assessmentYear": "2024-25",
+    "previousYear": "31/03/2024",
+    "periodFrom": "01/04/2023",
+    "periodTo": "31/03/2024"
+  },
+  "auditorDetails": {
+    "nameOfAuditor": "M/s Sharma & Associates",
+    "addressOfAuditor": "45, CA Colony, Connaught Place, New Delhi - 110001",
+    "membershipNumber": "123456",
+    "firmRegistrationNumber": "012345N",
+    "dateOfSigning": "30/09/2024",
+    "placeOfSigning": "New Delhi"
+  },
+  "auditInformation": {
+    "actUnderWhichAudited": "Companies Act, 2013",
+    "dateOfAuditReport": "25/09/2024",
+    "auditReportReferenceNo": "AR/2024/001",
+    "accountsTrueAndFair": "Yes",
+    "observationsRemarks": "",
+    "annexureForm3CDAttached": "Yes"
+  }
+}

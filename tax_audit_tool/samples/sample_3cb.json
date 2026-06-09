@@ -1,0 +1,36 @@
+{
+  "formType": "3CB",
+  "version": "1.0",
+  "assesseeDetails": {
+    "nameOfAssessee": "Rajesh Kumar Gupta",
+    "panOfAssessee": "ABCPG5678Q",
+    "fatherName": "Ramesh Kumar Gupta",
+    "address": "56, MG Road, Bengaluru - 560001",
+    "assessmentYear": "2024-25",
+    "previousYear": "31/03/2024",
+    "periodFrom": "01/04/2023",
+    "periodTo": "31/03/2024",
+    "natureOfBusiness": "Trading"
+  },
+  "booksOfAccounts": {
+    "booksExamined": "Cash Book, Ledger, Journal, Purchase Register, Sales Register",
+    "addressWhereBooksKept": "56, MG Road, Bengaluru - 560001",
+    "branchDetails": "",
+    "profitLossAccountDate": "31/03/2024",
+    "balanceSheetDate": "31/03/2024"
+  },
+  "observationsAndQualifications": {
+    "isTrueAndCorrect": "Yes",
+    "properBooksMainatained": "Yes",
+    "properReturnFromBranches": "Yes",
+    "qualificationsRemarks": ""
+  },
+  "auditorDetails": {
+    "nameOfAuditor": "P. Venkatesh & Co.",
+    "addressOfAuditor": "12, Brigade Road, Bengaluru - 560025",
+    "membershipNumber": "234567",
+    "firmRegistrationNumber": "",
+    "dateOfSigning": "30/09/2024",
+    "placeOfSigning": "Bengaluru"
+  }
+}
