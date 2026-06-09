@@ -1,0 +1,265 @@
+{
+  "formType": "3CD",
+  "version": "1.0",
+  "partA": {
+    "clause1_nameOfAssessee": "ABC Private Limited",
+    "clause2_address": "123, Industrial Area, Phase-II, New Delhi - 110001",
+    "clause3_pan": "AABCA1234P",
+    "clause4_indirectTax": {
+      "liableForIndirectTax": "Yes",
+      "gstin": "07AABCA1234P1Z5",
+      "gstRegistrationDate": "01/07/2017",
+      "otherDetails": ""
+    },
+    "clause5_businessNature": {
+      "natureOfBusiness": "01 - Manufacturing",
+      "businessCode": "0101",
+      "description": "Manufacture of industrial components"
+    },
+    "clause6_booksOfAccounts": {
+      "typeOfBooks": "Computerized",
+      "addressWhereMaintained": "123, Industrial Area, Phase-II, New Delhi - 110001",
+      "listOfBooksExamined": "Cash Book, Ledger, Journal, Purchase Register, Sales Register, Stock Register"
+    },
+    "clause7_methodOfAccounting": {
+      "method": "Mercantile (Accrual)",
+      "changeInMethod": "No",
+      "effectOfChange": 0.0
+    },
+    "clause8_stockValuation": {
+      "method": "Weighted Average",
+      "changeInMethod": "No",
+      "deviationFromAS2": "No",
+      "deviationDetails": ""
+    }
+  },
+  "partB": {
+    "clause9_section145A": {
+      "applicable": "No",
+      "deviation": "No",
+      "amount": 0.0
+    },
+    "clause10_sec145ADisallowance": 0.0,
+    "clause11_debitedToPnL": {
+      "capitalExpenditure": 0.0,
+      "personalExpenditure": 0.0,
+      "advertisementPolitical": 0.0,
+      "clubEntranceFee": 0.0,
+      "clubFacility": 0.0,
+      "penaltyFines": 0.0,
+      "otherDetails": ""
+    },
+    "clause12_presumptiveTax": {
+      "applicable": "No",
+      "sec44AD": 0.0,
+      "sec44ADA": 0.0,
+      "sec44AE": 0.0
+    },
+    "clause13_sec145B": {
+      "applicable": "No",
+      "details": ""
+    },
+    "clause14_depreciation": {
+      "method": "Written Down Value (WDV)",
+      "asPerBooks": 1250000.0,
+      "asPerIncomeTax": 1500000.0,
+      "excess": 0.0
+    },
+    "clause15_deductions": {
+      "sec33AB": 0.0,
+      "sec33ABA": 0.0,
+      "sec35_1_i": 0.0,
+      "sec35_1_ii": 0.0,
+      "sec35_1_iia": 0.0,
+      "sec35_1_iii": 0.0,
+      "sec35_1_iv": 0.0,
+      "sec35_2AA": 0.0
+    },
+    "clause16_bonusPFGratuity": {
+      "bonusPaid": 500000.0,
+      "bonusPaymentDate": "30/11/2023",
+      "pfContribution": 250000.0,
+      "pfPaymentDate": "15/04/2024",
+      "gratuityContribution": 0.0
+    },
+    "clause17_otherFunds": {
+      "recognisedPF": 250000.0,
+      "recognisedPFPaymentDate": "15/04/2024",
+      "esic": 75000.0,
+      "esicPaymentDate": "15/04/2024"
+    },
+    "clause18_amountsDebited": {
+      "amountChargeableSec28": 0.0,
+      "incomeTaxProvision": 0.0
+    },
+    "clause19_sec36Deductions": {
+      "sec36_1_i": 85000.0,
+      "sec36_1_ia": 0.0,
+      "sec36_1_ii": 500000.0,
+      "sec36_1_iii": 0.0,
+      "sec36_1_iv": 250000.0,
+      "sec36_1_v": 0.0,
+      "sec36_1_vi": 0.0,
+      "sec36_1_vii": 0.0,
+      "sec36_1_viia": 0.0,
+      "sec36_1_ix": 0.0
+    },
+    "clause20_sec37": {
+      "generalExpenses": 5000000.0,
+      "disallowedCapitalPersonal": 0.0
+    },
+    "clause21_disallowances": {
+      "sec40_a_ia": 0.0,
+      "sec40_a_ic": 0.0,
+      "sec40_a_ii": 150000.0,
+      "sec40_a_iii": 0.0,
+      "sec40A_2": 0.0,
+      "sec40A_3": 0.0,
+      "sec40A_3a": 0.0,
+      "sec43B_a": 0.0,
+      "sec43B_b": 0.0,
+      "sec43B_c": 0.0,
+      "sec43B_d": 0.0,
+      "sec43B_e": 0.0,
+      "sec43B_f": 0.0
+    },
+    "clause22_sec43CA": {
+      "applicable": "No",
+      "amount": 0.0
+    },
+    "clause23_sec41": {
+      "amount": 0.0,
+      "details": ""
+    },
+    "clause24_loansDeposits": {
+      "sec269SS_cash": 0.0,
+      "sec269T_cash": 0.0,
+      "sec269SS_details": "",
+      "sec269T_details": ""
+    },
+    "clause24a_tdsDefault": {
+      "tdsNotDeposited": 0.0,
+      "tcsNotDeposited": 0.0
+    },
+    "clause25_priorPeriod": {
+      "exists": "No",
+      "amount": 0.0,
+      "details": ""
+    },
+    "clause26_sec269SS": {
+      "contravention": "No",
+      "amount": 0.0
+    },
+    "clause27_sec269T": {
+      "contravention": "No",
+      "amount": 0.0
+    },
+    "clause28_bfLosses": {
+      "amount": 0.0,
+      "details": ""
+    },
+    "clause29_sec32AC": {
+      "applicable": "No",
+      "amount": 0.0
+    },
+    "clause30_relatedParty": {
+      "amount": 0.0,
+      "details": ""
+    },
+    "clause30a_transferPricing": {
+      "applicable": "No",
+      "primaryAdjustment": 0.0
+    },
+    "clause30b_sec92CE": {
+      "applicable": "No",
+      "amount": 0.0
+    },
+    "clause30c_GAAR": {
+      "applicable": "No",
+      "details": ""
+    },
+    "clause31_loansBankingChannel": {
+      "accepted": 0.0,
+      "repaid": 0.0
+    },
+    "clause32_otherLawAudit": {
+      "conducted": "Yes",
+      "act": "Companies Act, 2013",
+      "reportDate": "25/09/2024"
+    },
+    "clause33_exemptIncome": {
+      "details": "",
+      "amount": 0.0
+    },
+    "clause34_tdsCompliance": {
+      "tdsDeducted": 750000.0,
+      "tdsDeposited": 750000.0,
+      "tcsCollected": 0.0,
+      "tcsDeposited": 0.0,
+      "defaultDetails": "",
+      "form15G15HReceived": "No",
+      "form15G15HAmount": 0.0
+    },
+    "clause34a_tdsSectionWise": {
+      "sec194": 0.0,
+      "sec194A": 0.0,
+      "sec194C": 350000.0,
+      "sec194H": 0.0,
+      "sec194I": 250000.0,
+      "sec194J": 150000.0
+    },
+    "clause35_quantitative": {
+      "applicable": "Yes",
+      "openingStock": "500 MT",
+      "purchases": "2000 MT",
+      "sales": "2300 MT",
+      "closingStock": "200 MT",
+      "shortage": "0 MT"
+    },
+    "clause36_deemedDividend": {
+      "exists": "No",
+      "amount": 0.0
+    },
+    "clause36a_preferenceDiv": {
+      "paid": "No",
+      "amount": 0.0
+    },
+    "clause37_costAudit": {
+      "applicable": "No",
+      "reportDate": ""
+    },
+    "clause38_exciseAudit": {
+      "applicable": "No",
+      "reportDate": ""
+    },
+    "clause39_accountingRatios": {
+      "grossProfit": 8500000.0,
+      "turnover": 35000000.0,
+      "netProfit": 3200000.0,
+      "closingStock": 1200000.0,
+      "materialConsumed": 18000000.0
+    },
+    "clause40_demandRefund": {
+      "details": "",
+      "demandAmount": 0.0,
+      "refundAmount": 0.0
+    },
+    "clause41_xbrl": "Yes",
+    "clause42_sec115VW": "No",
+    "clause43_declaration": {
+      "declarationCorrect": "Yes",
+      "nameOfDeclarer": "Arun Sharma",
+      "designation": "Director",
+      "dateOfDeclaration": "30/09/2024",
+      "place": "New Delhi"
+    },
+    "clause44_gstExpenditure": {
+      "totalExpenditure": 25000000.0,
+      "toGSTRegistered": 20000000.0,
+      "toGSTUnregistered": 2000000.0,
+      "toCompositionDealers": 500000.0,
+      "exemptNilRated": 1000000.0,
+      "outsideGST": 1500000.0
+    }
+  }
+}
